@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Назначить операторов</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background: #fafafa; }
+        form { background: white; padding: 20px; border-radius: 8px; width: 500px; }
+        label { display: block; margin-top: 10px; }
+        input[type=checkbox] { margin-right: 8px; }
+        button { margin-top: 15px; background-color: #2196F3; color: white; border: none; padding: 10px; border-radius: 4px; }
+        a { text-decoration: none; color: #2196F3; }
+    </style>
+</head>
+<body>
+<header style="background-color:#2196F3; color:white; padding:15px; border-radius:8px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
+    <h1>CRM система</h1>
+    <nav>
+        <a href="/" style="color:white; margin-right:15px; text-decoration:none;">Home</a>
+        <a href="/add-request" style="color:white; margin-right:15px; text-decoration:none;">Add Request</a>
+    </nav>
+</header>
+<h2>Назначить операторов для заявки №<span th:text="${request.id}"></span></h2>
+<p><strong>Клиент:</strong> <span th:text="${request.userName}"></span></p>
+<p><strong>Курс:</strong> <span th:text="${request.course.name}"></span></p>
+<p><strong>Комментарий:</strong> <span th:text="${request.commentary}"></span></p>
+
+<form th:action="@{'/assign/' + ${request.id}}" method="post">
+    <label><strong>Выберите операторов:</strong></label>
+    <div th:each="op : ${operators}">
+        <label>
+            <input type="checkbox" name="operatorIds" th:value="${op.id}">
+            <span th:text="${op.name + ' ' + op.surname + ' (' + op.department + ')'}"></span>
+        </label>
+    </div>
+    <button type="submit">Назначить</button>
+</form>
+
+<br>
+<a href="/">Вернуться к списку</a>
+
+</body>
+</html>

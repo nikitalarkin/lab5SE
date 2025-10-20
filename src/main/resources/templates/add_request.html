@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Добавить заявку</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background: #fafafa; }
+        form { background: white; padding: 20px; border-radius: 8px; width: 400px; }
+        label { display: block; margin-top: 10px; }
+        input, select, textarea { width: 100%; padding: 8px; margin-top: 5px; }
+        button { margin-top: 15px; background-color: #4CAF50; color: white; border: none; padding: 10px; border-radius: 4px; }
+        a { text-decoration: none; color: #2196F3; }
+    </style>
+</head>
+<body>
+<header style="background-color:#2196F3; color:white; padding:15px; border-radius:8px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
+    <h1>CRM система</h1>
+    <nav>
+        <a href="/" style="color:white; margin-right:15px; text-decoration:none;">Home</a>
+        <a href="/add-request" style="color:white; margin-right:15px; text-decoration:none;">Add Request</a>
+    </nav>
+</header>
+<h2>Добавить заявку</h2>
+
+<form th:action="@{/add-request}" method="post" th:object="${request}">
+    <label>Имя клиента:</label>
+    <input type="text" th:field="*{userName}" required>
+
+    <label>Телефон:</label>
+    <input type="text" th:field="*{phone}" required>
+
+    <label>Комментарий:</label>
+    <textarea th:field="*{commentary}"></textarea>
+
+    <label>Выберите курс:</label>
+    <select th:field="*{course.id}" required>
+        <option th:each="c : ${courses}"
+                th:value="${c.id}"
+                th:text="${c.name + ' (' + c.price + ' ₸)'}"></option>
+    </select>
+
+    <button type="submit">Сохранить</button>
+</form>
+
+<br>
+<a href="/">Вернуться к списку</a>
+
+</body>
+</html>
