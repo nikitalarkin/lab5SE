@@ -1,85 +1,79 @@
 package com.example.applications.controller;
 
-import com.example.applications.model.*;
-import com.example.applications.repository.*;
+import com.example.applications.model.ApplicationRequest;
+import com.example.applications.model.Courses;
+import com.example.applications.model.Operators;
+import com.example.applications.repository.ApplicationRequestRepository;
+import com.example.applications.repository.CoursesRepository;
+import com.example.applications.repository.OperatorsRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-@Controller
+@RestController
+@RequestMapping("/api/requests")
 public class RequestController {
 
-    @Autowired
-    private ApplicationRequestRepository requestRepository;
+    private final ApplicationRequestRepository requestRepository;
+    private final CoursesRepository coursesRepository;
+    private final OperatorsRepository operatorsRepository;
 
     @Autowired
-    private CoursesRepository coursesRepository;
-
-    @Autowired
-    private OperatorsRepository operatorsRepository;
-
-    // 🏠 Главная страница — список всех заявок
-    @GetMapping("/")
-    public String index(Model model) {
-        List<ApplicationRequest> requests = requestRepository.findAll();
-        model.addAttribute("requests", requests);
-        return "index"; // шаблон index.html
+    public RequestController(ApplicationRequestRepository requestRepository, CoursesRepository coursesRepository, OperatorsRepository operatorsRepository) {
+        this.requestRepository = requestRepository;
+        this.coursesRepository = coursesRepository;
+        this.operatorsRepository = operatorsRepository;
     }
 
-    // 🆕 Форма добавления новой заявки
-    @GetMapping("/add-request")
-    public String showAddRequestForm(Model model) {
-        model.addAttribute("request", new ApplicationRequest());
-        model.addAttribute("courses", coursesRepository.findAll());
-        return "add_request";
+
+    @GetMapping
+    public List<ApplicationRequest> getAllRequests() {
+        return requestRepository.findAll();}
+
+    @GetMapping("/{id}")
+    public ApplicationRequest getRequestById(@PathVariable Long id) {
+        return requestRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Request not found with id: " + id));
     }
 
-    // 💾 Сохранение заявки
-    @PostMapping("/add-request")
-    public String saveRequest(@ModelAttribute("request") ApplicationRequest request) {
+    @PostMapping
+    public ApplicationRequest addRequest(@RequestBody ApplicationRequest request) {
         request.setHandled(false);
-        requestRepository.save(request);
-        return "redirect:/";
+        return requestRepository.save(request);
+    }
+    @PutMapping("/{id}")
+    public ApplicationRequest updateRequest(@PathVariable Long id, @RequestBody ApplicationRequest updatedRequest) {
+        ApplicationRequest existing = requestRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Request not found with id: " + id));
+        existing.setUserName(updatedRequest.getUserName());
+        existing.setPhone(updatedRequest.getPhone());
+        existing.setCourse(updatedRequest.getCourse());
+        existing.setHandled(updatedRequest.isHandled());
+
+        return requestRepository.save(existing);
     }
 
-    // ⚙️ Просмотр формы назначения операторов
-    @GetMapping("/process/{id}")
-    public String showProcessForm(@PathVariable Long id, Model model) {
-        ApplicationRequest request = requestRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid request ID: " + id));
-
-        List<Operators> allOperators = operatorsRepository.findAll();
-
-        model.addAttribute("request", request);
-        model.addAttribute("operators", allOperators);
-
-        return "process_request"; // шаблон process_request.html
-    }
-
-    // ✅ Назначение операторов заявке
-    @PostMapping("/assign/{id}")
-    public String assignOperators(
-            @PathVariable Long id,
-            @RequestParam List<Long> operatorIds
-    ) {
-        ApplicationRequest request = requestRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid request ID: " + id));
-
+    @PutMapping("/{id}/assign")
+    public ApplicationRequest assignOperators(@PathVariable Long id, @RequestBody List<Long> operatorIds) {
+        ApplicationRequest request = requestRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Request not found with id: " + id));
         List<Operators> selectedOperators = operatorsRepository.findAllById(operatorIds);
         request.setOperators(selectedOperators);
-        request.setHandled(true); // заявка обработана
-        requestRepository.save(request);
-
-        return "redirect:/";
+        request.setHandled(true);
+        return requestRepository.save(request);
+    }
+    @DeleteMapping("/{id}")
+    public String deleteRequest(@PathVariable Long id) {
+        if (requestRepository.existsById(id)) {
+            requestRepository.deleteById(id);
+            return "Request with ID " + id + " deleted successfully.";
+        } else {return "Request not found.";}
     }
 
-    // 🗑 Удаление заявки
-    @GetMapping("/delete/{id}")
-    public String deleteRequest(@PathVariable Long id) {
-        requestRepository.deleteById(id);
-        return "redirect:/";
+    @GetMapping("/courses")
+    public List<Courses> getCourses() {
+        return coursesRepository.findAll();
+    }
+    @GetMapping("/operators")
+    public List<Operators> getOperators() {
+        return operatorsRepository.findAll();
     }
 }

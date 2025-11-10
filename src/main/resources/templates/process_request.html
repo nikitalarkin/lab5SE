@@ -4,29 +4,25 @@
     <meta charset="UTF-8">
     <title>Назначить операторов</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 30px; background: #fafafa; }
-        form { background: white; padding: 20px; border-radius: 8px; width: 500px; }
-        label { display: block; margin-top: 10px; }
-        input[type=checkbox] { margin-right: 8px; }
-        button { margin-top: 15px; background-color: #2196F3; color: white; border: none; padding: 10px; border-radius: 4px; }
-        a { text-decoration: none; color: #2196F3; }
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        form { margin-top: 10px; }
+        label { display: block; margin-top: 5px; }
+        button { margin-top: 10px; }
+        a { margin-top: 15px; display: inline-block; }
     </style>
 </head>
 <body>
-<header style="background-color:#2196F3; color:white; padding:15px; border-radius:8px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center;">
-    <h1>CRM система</h1>
-    <nav>
-        <a href="/" style="color:white; margin-right:15px; text-decoration:none;">Home</a>
-        <a href="/add-request" style="color:white; margin-right:15px; text-decoration:none;">Add Request</a>
-    </nav>
-</header>
+<h1>CRM система</h1>
+<p>
+    <a href="/">Главная</a> |
+    <a href="/add-request">Добавить заявку</a>
+</p>
 <h2>Назначить операторов для заявки №<span th:text="${request.id}"></span></h2>
-<p><strong>Клиент:</strong> <span th:text="${request.userName}"></span></p>
-<p><strong>Курс:</strong> <span th:text="${request.course.name}"></span></p>
-<p><strong>Комментарий:</strong> <span th:text="${request.commentary}"></span></p>
-
+<p><b>Клиент:</b> <span th:text="${request.userName}"></span></p>
+<p><b>Курс:</b> <span th:text="${request.course.name}"></span></p>
+<p><b>Комментарий:</b> <span th:text="${request.commentary}"></span></p>
 <form th:action="@{'/assign/' + ${request.id}}" method="post">
-    <label><strong>Выберите операторов:</strong></label>
+    <p><b>Выберите операторов:</b></p>
     <div th:each="op : ${operators}">
         <label>
             <input type="checkbox" name="operatorIds" th:value="${op.id}">
@@ -35,9 +31,6 @@
     </div>
     <button type="submit">Назначить</button>
 </form>
-
-<br>
 <a href="/">Вернуться к списку</a>
-
 </body>
 </html>
